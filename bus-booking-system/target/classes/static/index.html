@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BusGo | Booking Management</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #4f46e5;
+    --primary-dark: #4338ca;
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #ef4444;
+  }
+  body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  .app-header { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; padding: 28px 0 70px; }
+  .app-header h1 { font-size: 1.6rem; font-weight: 700; margin: 0; }
+  .app-header p { margin: 4px 0 0; opacity: .85; font-size: .95rem; }
+  .main-wrap { margin-top: -48px; padding-bottom: 50px; }
+  .card-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+              box-shadow: 0 4px 16px rgba(30,41,59,.06); padding: 22px; margin-bottom: 22px; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); border-radius: 10px; font-weight: 500; }
+  .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+  .btn-light-soft { background: #eef2ff; color: var(--primary); border: 0; border-radius: 10px; font-weight: 500; }
+  .btn-light-soft:hover { background: #e0e7ff; color: var(--primary-dark); }
+  .btn-white { background: #fff; color: var(--primary); border: 0; border-radius: 10px; font-weight: 600; }
+  .btn-white:hover { background: #eef2ff; color: var(--primary-dark); }
+  .form-control { border-radius: 10px; border-color: var(--border); padding: 10px 12px; }
+  .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,.15); }
+  .form-label { font-size: .82rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .field-error { color: var(--danger); font-size: .78rem; margin-top: 4px; min-height: 0; }
+  .form-control.invalid { border-color: var(--danger); }
+
+  /* report tabs */
+  .seg { display: inline-flex; background: #f1f5f9; border-radius: 10px; padding: 4px; margin-bottom: 16px; }
+  .seg button { border: 0; background: transparent; padding: 7px 16px; border-radius: 8px;
+                font-size: .88rem; font-weight: 500; color: var(--muted); }
+  .seg button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+  .report-pane { display: none; }
+  .report-pane.active { display: block; }
+
+  /* table */
+  .table > :not(caption) > * > * { padding: 14px 12px; border-bottom-color: var(--border); }
+  .table thead th { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+                    font-weight: 600; background: #f8fafc; border-bottom: 1px solid var(--border); }
+  .route { font-weight: 500; }
+  .route span { color: var(--muted); margin: 0 4px; }
+  .seat-pill { background: #eef2ff; color: var(--primary); font-weight: 600; font-size: .8rem;
+               padding: 3px 10px; border-radius: 20px; }
+  .icon-btn { border: 0; background: transparent; padding: 6px 10px; border-radius: 8px; font-size: .85rem; font-weight: 500; }
+  .icon-btn.edit { color: var(--primary); }
+  .icon-btn.edit:hover { background: #eef2ff; }
+  .icon-btn.del { color: var(--danger); }
+  .icon-btn.del:hover { background: #fee2e2; }
+  .empty { text-align: center; padding: 40px 10px; color: var(--muted); }
+  .count-badge { background: #eef2ff; color: var(--primary); padding: 3px 10px; border-radius: 20px;
+                 font-size: .8rem; font-weight: 600; }
+
+  /* modal */
+  .modal-content { border: 0; border-radius: 18px; }
+  .modal-header { border-bottom: 0; padding: 22px 24px 4px; }
+  .modal-title { font-weight: 700; }
+  .modal-body { padding: 14px 24px; }
+  .modal-footer { border-top: 0; padding: 8px 24px 22px; }
+  .form-alert { background: #fee2e2; color: #b91c1c; border-radius: 10px; padding: 10px 14px;
+                font-size: .88rem; margin-bottom: 14px; display: none; }
+  .confirm-icon { width: 54px; height: 54px; border-radius: 50%; background: #fee2e2; color: var(--danger);
+                  display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin: 0 auto 12px; }
+  .btn-danger-soft { background: var(--danger); color: #fff; border-radius: 10px; font-weight: 500; border: 0; }
+  .btn-danger-soft:hover { background: #dc2626; color: #fff; }
+
+  /* toast */
+  #toastArea { position: fixed; top: 18px; right: 18px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
+  .toast-msg { min-width: 260px; max-width: 360px; background: #fff; border-radius: 12px; padding: 12px 16px;
+               box-shadow: 0 8px 24px rgba(0,0,0,.15); border-left: 5px solid var(--primary);
+               font-size: .9rem; font-weight: 500; animation: slide .25s ease; }
+  .toast-msg.success { border-left-color: #22c55e; }
+  .toast-msg.error { border-left-color: var(--danger); }
+  @keyframes slide { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+
+<div id="toastArea"></div>
+
+<header class="app-header">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h1>🚌 BusGo</h1>
+      <p>Bus ticket booking management</p>
+    </div>
+    <button class="btn btn-white px-4 py-2" onclick="openAdd()">+ New Booking</button>
+  </div>
+</header>
+
+<div class="container main-wrap">
+
+  <!-- Reports -->
+  <div class="card-box">
+    <div class="seg" id="seg">
+      <button class="active" data-pane="paneRoute">Route</button>
+      <button data-pane="paneDate">Travel Date</button>
+      <button data-pane="panePassenger">Passenger</button>
+    </div>
+
+    <div id="paneRoute" class="report-pane active">
+      <form class="row g-2 align-items-start" onsubmit="reportRoute(event)" novalidate>
+        <div class="col-md"><input id="rSource" class="form-control" placeholder="Source"><div class="field-error" id="e_rSource"></div></div>
+        <div class="col-md"><input id="rDest" class="form-control" placeholder="Destination"><div class="field-error" id="e_rDest"></div></div>
+        <div class="col-md-auto"><button class="btn btn-primary px-4">Search</button></div>
+      </form>
+    </div>
+    <div id="paneDate" class="report-pane">
+      <form class="row g-2 align-items-start" onsubmit="reportDate(event)" novalidate>
+        <div class="col-md"><input type="date" id="rDate" class="form-control"><div class="field-error" id="e_rDate"></div></div>
+        <div class="col-md-auto"><button class="btn btn-primary px-4">Search</button></div>
+      </form>
+    </div>
+    <div id="panePassenger" class="report-pane">
+      <form class="row g-2 align-items-start" onsubmit="reportPassenger(event)" novalidate>
+        <div class="col-md"><input id="rPassenger" class="form-control" placeholder="Passenger name"><div class="field-error" id="e_rPassenger"></div></div>
+        <div class="col-md-auto"><button class="btn btn-primary px-4">Search</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card-box p-0 overflow-hidden">
+    <div class="d-flex justify-content-between align-items-center p-3 px-4">
+      <div class="d-flex align-items-center gap-2">
+        <h5 class="mb-0 fw-bold" id="viewLabel">All Bookings</h5>
+        <span class="count-badge" id="countBadge">0</span>
+      </div>
+      <button class="btn btn-light-soft btn-sm px-3" onclick="loadAll()">Show all</button>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr><th>ID</th><th>Passenger</th><th>Bus</th><th>Route</th><th>Date</th><th>Seat</th><th>Fare</th><th class="text-end">Actions</th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit modal -->
+<div class="modal fade" id="bookingModal" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" onsubmit="saveBooking(event)" novalidate>
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalTitle">New Booking</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="formAlert" class="form-alert"></div>
+        <input type="hidden" id="bookingId">
+        <div class="mb-3">
+          <label class="form-label">Passenger Name</label>
+          <input id="passengerName" class="form-control" maxlength="100" placeholder="e.g. Ravi Kumar">
+          <div class="field-error" id="e_passengerName"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Bus Number</label>
+          <input id="busNumber" class="form-control" maxlength="20" placeholder="e.g. KA01-1234">
+          <div class="field-error" id="e_busNumber"></div>
+        </div>
+        <div class="row">
+          <div class="col mb-3">
+            <label class="form-label">Source</label>
+            <input id="source" class="form-control" maxlength="50" placeholder="From">
+            <div class="field-error" id="e_source"></div>
+          </div>
+          <div class="col mb-3">
+            <label class="form-label">Destination</label>
+            <input id="destination" class="form-control" maxlength="50" placeholder="To">
+            <div class="field-error" id="e_destination"></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col mb-3">
+            <label class="form-label">Travel Date</label>
+            <input type="date" id="travelDate" class="form-control">
+            <div class="field-error" id="e_travelDate"></div>
+          </div>
+          <div class="col mb-3">
+            <label class="form-label">Seat (1–50)</label>
+            <input type="text" inputmode="numeric" id="seatNumber" class="form-control" placeholder="1 - 50">
+            <div class="field-error" id="e_seatNumber"></div>
+          </div>
+        </div>
+        <div class="mb-1">
+          <label class="form-label">Ticket Fare (₹)</label>
+          <input type="text" inputmode="decimal" id="ticketFare" class="form-control" placeholder="e.g. 350">
+          <div class="field-error" id="e_ticketFare"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light-soft px-4" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary px-4">Save Booking</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirm (cancel booking) modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content text-center">
+      <div class="modal-body pt-4">
+        <div class="confirm-icon">!</div>
+        <h5 class="fw-bold">Cancel this ticket?</h5>
+        <p class="text-muted mb-0" id="confirmText"></p>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button class="btn btn-light-soft px-4" data-bs-dismiss="modal">Keep</button>
+        <button class="btn btn-danger-soft px-4" id="confirmYes">Yes, cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API = '/api/v1/bus-bookings';
+const bookingModal = new bootstrap.Modal(document.getElementById('bookingModal'));
+const confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
+const $ = id => document.getElementById(id);
+const FIELDS = ['passengerName','busNumber','source','destination','travelDate','seatNumber','ticketFare'];
+
+/* ---------- helpers ---------- */
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function today() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function toast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = 'toast-msg ' + type;
+  el.textContent = msg;
+  $('toastArea').appendChild(el);
+  setTimeout(() => { el.style.opacity = 0; el.style.transition = '.3s'; setTimeout(() => el.remove(), 300); }, 3500);
+}
+async function request(url, options) {
+  const res = await fetch(url, options);
+  if (res.status === 204) return null;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || 'Request failed (' + res.status + ')');
+  return data;
+}
+function setError(id, msg) {
+  const input = $(id), err = $('e_' + id);
+  if (err) err.textContent = msg || '';
+  if (input) input.classList.toggle('invalid', !!msg);
+  return !msg;
+}
+
+/* ---------- report tabs ---------- */
+document.querySelectorAll('#seg button').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('#seg button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.report-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  $(btn.dataset.pane).classList.add('active');
+}));
+
+/* ---------- render ---------- */
+function render(list, label) {
+  $('viewLabel').textContent = label;
+  $('countBadge').textContent = list.length;
+  const tb = $('tbody');
+  if (!list.length) {
+    tb.innerHTML = '<tr><td colspan="8"><div class="empty">No bookings found</div></td></tr>';
+    return;
+  }
+  tb.innerHTML = list.map(b => `
+    <tr>
+      <td class="text-muted">#${b.bookingId}</td>
+      <td class="fw-semibold">${esc(b.passengerName)}</td>
+      <td>${esc(b.busNumber)}</td>
+      <td class="route">${esc(b.source)}<span>→</span>${esc(b.destination)}</td>
+      <td>${b.travelDate}</td>
+      <td><span class="seat-pill">${b.seatNumber}</span></td>
+      <td class="fw-semibold">₹${Number(b.ticketFare).toFixed(2)}</td>
+      <td class="text-end">
+        <button class="icon-btn edit" onclick="openEdit(${b.bookingId})">Edit</button>
+        <button class="icon-btn del" onclick="askCancel(${b.bookingId}, '${esc(b.passengerName).replace(/'/g, "\\'")}', ${b.seatNumber})">Cancel</button>
+      </td>
+    </tr>`).join('');
+}
+
+async function loadAll() {
+  try { render(await request(API), 'All Bookings'); }
+  catch (e) { toast(e.message, 'error'); }
+}
+
+/* ---------- reports ---------- */
+async function reportRoute(e) {
+  e.preventDefault();
+  const s = $('rSource').value.trim(), d = $('rDest').value.trim();
+  const ok1 = setError('rSource', s ? '' : 'Enter source');
+  const ok2 = setError('rDest', d ? '' : 'Enter destination');
+  if (!ok1 || !ok2) return;
+  try {
+    render(await request(`${API}/reports/route?source=${encodeURIComponent(s)}&dest=${encodeURIComponent(d)}`), `Route: ${s} → ${d}`);
+  } catch (err) { toast(err.message, 'error'); }
+}
+async function reportDate(e) {
+  e.preventDefault();
+  const d = $('rDate').value;
+  if (!setError('rDate', d ? '' : 'Select a date')) return;
+  try { render(await request(`${API}/reports/date?travelDate=${d}`), 'Date: ' + d); }
+  catch (err) { toast(err.message, 'error'); }
+}
+async function reportPassenger(e) {
+  e.preventDefault();
+  const p = $('rPassenger').value.trim();
+  if (!setError('rPassenger', p ? '' : 'Enter passenger name')) return;
+  try { render(await request(`${API}/reports/passenger?passengerName=${encodeURIComponent(p)}`), 'Passenger: ' + p); }
+  catch (err) { toast(err.message, 'error'); }
+}
+
+/* ---------- add / edit ---------- */
+function resetForm() {
+  FIELDS.concat(['bookingId']).forEach(f => { $(f).value = ''; setError(f, ''); });
+  $('formAlert').style.display = 'none';
+  $('travelDate').min = today();
+}
+function openAdd() {
+  resetForm();
+  $('modalTitle').textContent = 'New Booking';
+  bookingModal.show();
+}
+async function openEdit(id) {
+  try {
+    const b = await request(`${API}/${id}`);
+    resetForm();
+    $('modalTitle').textContent = 'Edit Booking #' + id;
+    $('bookingId').value = b.bookingId;
+    FIELDS.forEach(f => $(f).value = b[f]);
+    bookingModal.show();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+function validateForm() {
+  const v = f => $(f).value.trim();
+  let ok = true;
+  ok = setError('passengerName', v('passengerName') ? '' : 'Passenger name is required') && ok;
+  ok = setError('busNumber', v('busNumber') ? '' : 'Bus number is required') && ok;
+  ok = setError('source', v('source') ? '' : 'Source is required') && ok;
+  ok = setError('destination', v('destination') ? '' : 'Destination is required') && ok;
+  if (v('source') && v('destination') && v('source').toLowerCase() === v('destination').toLowerCase()) {
+    ok = setError('destination', 'Source and destination must be different') && ok;
+  }
+  let dateMsg = '';
+  if (!v('travelDate')) dateMsg = 'Select a travel date';
+  else if (v('travelDate') < today()) dateMsg = 'Date must be today or later';
+  ok = setError('travelDate', dateMsg) && ok;
+  const seat = Number(v('seatNumber'));
+  let seatMsg = '';
+  if (!v('seatNumber')) seatMsg = 'Seat number is required';
+  else if (!Number.isInteger(seat) || seat < 1 || seat > 50) seatMsg = 'Seat must be between 1 and 50';
+  ok = setError('seatNumber', seatMsg) && ok;
+  const fare = Number(v('ticketFare'));
+  let fareMsg = '';
+  if (!v('ticketFare')) fareMsg = 'Ticket fare is required';
+  else if (isNaN(fare) || fare <= 0) fareMsg = 'Enter a valid fare greater than 0';
+  ok = setError('ticketFare', fareMsg) && ok;
+  return ok;
+}
+
+async function saveBooking(e) {
+  e.preventDefault();
+  $('formAlert').style.display = 'none';
+  if (!validateForm()) return;
+  const id = $('bookingId').value;
+  const body = {
+    passengerName: $('passengerName').value.trim(),
+    busNumber: $('busNumber').value.trim(),
+    source: $('source').value.trim(),
+    destination: $('destination').value.trim(),
+    travelDate: $('travelDate').value,
+    seatNumber: parseInt($('seatNumber').value, 10),
+    ticketFare: parseFloat($('ticketFare').value)
+  };
+  try {
+    await request(id ? `${API}/${id}` : API, {
+      method: id ? 'PUT' : 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    });
+    bookingModal.hide();
+    toast(id ? 'Booking updated successfully' : 'Booking created successfully');
+    loadAll();
+  } catch (err) {
+    const box = $('formAlert');
+    box.textContent = err.message;
+    box.style.display = 'block';
+  }
+}
+
+/* ---------- cancel (in-page confirmation) ---------- */
+let pendingCancelId = null;
+function askCancel(id, name, seat) {
+  pendingCancelId = id;
+  $('confirmText').textContent = `Booking #${id} for ${name} (seat ${seat}) will be removed.`;
+  confirmModal.show();
+}
+$('confirmYes').addEventListener('click', async () => {
+  confirmModal.hide();
+  try {
+    await request(`${API}/${pendingCancelId}`, {method: 'DELETE'});
+    toast('Ticket cancelled');
+    loadAll();
+  } catch (e) { toast(e.message, 'error'); }
+});
+
+loadAll();
+</script>
+</body>
+</html>
