@@ -36,7 +36,6 @@
   .field-error { color: var(--danger); font-size: .78rem; margin-top: 4px; min-height: 0; }
   .form-control.invalid { border-color: var(--danger); }
 
-  /* report tabs */
   .seg { display: inline-flex; background: #f1f5f9; border-radius: 10px; padding: 4px; margin-bottom: 16px; }
   .seg button { border: 0; background: transparent; padding: 7px 16px; border-radius: 8px;
                 font-size: .88rem; font-weight: 500; color: var(--muted); }
@@ -44,7 +43,6 @@
   .report-pane { display: none; }
   .report-pane.active { display: block; }
 
-  /* table */
   .table > :not(caption) > * > * { padding: 14px 12px; border-bottom-color: var(--border); }
   .table thead th { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
                     font-weight: 600; background: #f8fafc; border-bottom: 1px solid var(--border); }
@@ -61,7 +59,6 @@
   .count-badge { background: #eef2ff; color: var(--primary); padding: 3px 10px; border-radius: 20px;
                  font-size: .8rem; font-weight: 600; }
 
-  /* modal */
   .modal-content { border: 0; border-radius: 18px; }
   .modal-header { border-bottom: 0; padding: 22px 24px 4px; }
   .modal-title { font-weight: 700; }
@@ -74,7 +71,6 @@
   .btn-danger-soft { background: var(--danger); color: #fff; border-radius: 10px; font-weight: 500; border: 0; }
   .btn-danger-soft:hover { background: #dc2626; color: #fff; }
 
-  /* toast */
   #toastArea { position: fixed; top: 18px; right: 18px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
   .toast-msg { min-width: 260px; max-width: 360px; background: #fff; border-radius: 12px; padding: 12px 16px;
                box-shadow: 0 8px 24px rgba(0,0,0,.15); border-left: 5px solid var(--primary);
@@ -110,26 +106,40 @@
 
     <div id="paneRoute" class="report-pane active">
       <form class="row g-2 align-items-start" onsubmit="reportRoute(event)" novalidate>
-        <div class="col-md"><input id="rSource" class="form-control" placeholder="Source"><div class="field-error" id="e_rSource"></div></div>
-        <div class="col-md"><input id="rDest" class="form-control" placeholder="Destination"><div class="field-error" id="e_rDest"></div></div>
+        <div class="col-md">
+          <input id="rSource" class="form-control" placeholder="Source">
+          <div class="field-error" id="e_rSource"></div>
+        </div>
+        <div class="col-md">
+          <input id="rDest" class="form-control" placeholder="Destination">
+          <div class="field-error" id="e_rDest"></div>
+        </div>
         <div class="col-md-auto"><button class="btn btn-primary px-4">Search</button></div>
       </form>
     </div>
+
     <div id="paneDate" class="report-pane">
       <form class="row g-2 align-items-start" onsubmit="reportDate(event)" novalidate>
-        <div class="col-md"><input type="date" id="rDate" class="form-control"><div class="field-error" id="e_rDate"></div></div>
+        <div class="col-md">
+          <input type="date" id="rDate" class="form-control">
+          <div class="field-error" id="e_rDate"></div>
+        </div>
         <div class="col-md-auto"><button class="btn btn-primary px-4">Search</button></div>
       </form>
     </div>
+
     <div id="panePassenger" class="report-pane">
       <form class="row g-2 align-items-start" onsubmit="reportPassenger(event)" novalidate>
-        <div class="col-md"><input id="rPassenger" class="form-control" placeholder="Passenger name"><div class="field-error" id="e_rPassenger"></div></div>
+        <div class="col-md">
+          <input id="rPassenger" class="form-control" placeholder="Passenger name">
+          <div class="field-error" id="e_rPassenger"></div>
+        </div>
         <div class="col-md-auto"><button class="btn btn-primary px-4">Search</button></div>
       </form>
     </div>
   </div>
 
-  <!-- Table -->
+  <!-- Booking table -->
   <div class="card-box p-0 overflow-hidden">
     <div class="d-flex justify-content-between align-items-center p-3 px-4">
       <div class="d-flex align-items-center gap-2">
@@ -138,10 +148,22 @@
       </div>
       <button class="btn btn-light-soft btn-sm px-3" onclick="loadAll()">Show all</button>
     </div>
+
     <div class="table-responsive">
       <table class="table align-middle mb-0">
         <thead>
-          <tr><th>ID</th><th>Passenger</th><th>Bus</th><th>Route</th><th>Date</th><th>Seat</th><th>Fare</th><th class="text-end">Actions</th></tr>
+          <tr>
+            <th>ID</th>
+            <th>Passenger</th>
+            <th>Phone</th>
+            <th>Bus</th>
+            <th>Route</th>
+            <th>Date</th>
+            <th>Departure</th>
+            <th>Seat</th>
+            <th>Fare</th>
+            <th class="text-end">Actions</th>
+          </tr>
         </thead>
         <tbody id="tbody"></tbody>
       </table>
@@ -157,49 +179,97 @@
         <h5 class="modal-title" id="modalTitle">New Booking</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
+
       <div class="modal-body">
         <div id="formAlert" class="form-alert"></div>
         <input type="hidden" id="bookingId">
+
         <div class="mb-3">
           <label class="form-label">Passenger Name</label>
-          <input id="passengerName" class="form-control" maxlength="100" placeholder="e.g. Ravi Kumar">
+          <input id="passengerName" class="form-control" maxlength="100"
+                 placeholder="e.g. Ravi Kumar" autocomplete="name">
           <div class="field-error" id="e_passengerName"></div>
         </div>
+
+        <div class="mb-3">
+          <label class="form-label">Customer Phone Number</label>
+          <input type="tel" id="phoneNumber" class="form-control"
+                 maxlength="10" inputmode="numeric"
+                 placeholder="10-digit mobile number" autocomplete="tel">
+          <div class="field-error" id="e_phoneNumber"></div>
+        </div>
+
         <div class="mb-3">
           <label class="form-label">Bus Number</label>
           <input id="busNumber" class="form-control" maxlength="20" placeholder="e.g. KA01-1234">
           <div class="field-error" id="e_busNumber"></div>
         </div>
+
         <div class="row">
           <div class="col mb-3">
             <label class="form-label">Source</label>
-            <input id="source" class="form-control" maxlength="50" placeholder="From">
+            <select id="source" class="form-select form-control">
+              <option value="">Select source</option>
+              <option>Moodbidri</option>
+              <option>Mangaluru</option>
+              <option>Bengaluru</option>
+              <option>Mysuru</option>
+              <option>Udupi</option>
+              <option>Manipal</option>
+              <option>Puttur</option>
+              <option>Hubballi</option>
+              <option>Shivamogga</option>
+            </select>
             <div class="field-error" id="e_source"></div>
           </div>
+
           <div class="col mb-3">
             <label class="form-label">Destination</label>
-            <input id="destination" class="form-control" maxlength="50" placeholder="To">
+            <select id="destination" class="form-select form-control">
+              <option value="">Select destination</option>
+              <option>Moodbidri</option>
+              <option>Mangaluru</option>
+              <option>Bengaluru</option>
+              <option>Mysuru</option>
+              <option>Udupi</option>
+              <option>Manipal</option>
+              <option>Puttur</option>
+              <option>Hubballi</option>
+              <option>Shivamogga</option>
+            </select>
             <div class="field-error" id="e_destination"></div>
           </div>
         </div>
+
         <div class="row">
           <div class="col mb-3">
             <label class="form-label">Travel Date</label>
             <input type="date" id="travelDate" class="form-control">
             <div class="field-error" id="e_travelDate"></div>
           </div>
+
           <div class="col mb-3">
             <label class="form-label">Seat (1–50)</label>
-            <input type="text" inputmode="numeric" id="seatNumber" class="form-control" placeholder="1 - 50">
+            <input type="text" inputmode="numeric" id="seatNumber"
+                   class="form-control" placeholder="1 - 50">
             <div class="field-error" id="e_seatNumber"></div>
           </div>
         </div>
+
+        <div class="mb-3">
+          <label class="form-label">Bus Departure Time</label>
+          <input type="time" id="busTiming" class="form-control">
+          <div class="field-error" id="e_busTiming"></div>
+        </div>
+
         <div class="mb-1">
           <label class="form-label">Ticket Fare (₹)</label>
-          <input type="text" inputmode="decimal" id="ticketFare" class="form-control" placeholder="e.g. 350">
+          <input type="text" inputmode="decimal" id="ticketFare"
+                 class="form-control" placeholder="e.g. 350">
           <div class="field-error" id="e_ticketFare"></div>
         </div>
       </div>
+
       <div class="modal-footer">
         <button type="button" class="btn btn-light-soft px-4" data-bs-dismiss="modal">Cancel</button>
         <button type="submit" class="btn btn-primary px-4">Save Booking</button>
@@ -208,7 +278,7 @@
   </div>
 </div>
 
-<!-- Confirm (cancel booking) modal -->
+<!-- Confirm cancellation modal -->
 <div class="modal fade" id="confirmModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered modal-sm">
     <div class="modal-content text-center">
@@ -226,202 +296,468 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 <script>
 const API = '/api/v1/bus-bookings';
+
 const bookingModal = new bootstrap.Modal(document.getElementById('bookingModal'));
 const confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
+
 const $ = id => document.getElementById(id);
-const FIELDS = ['passengerName','busNumber','source','destination','travelDate','seatNumber','ticketFare'];
+
+const FIELDS = [
+  'passengerName',
+  'phoneNumber',
+  'busNumber',
+  'source',
+  'destination',
+  'travelDate',
+  'busTiming',
+  'seatNumber',
+  'ticketFare'
+];
 
 /* ---------- helpers ---------- */
+
 function esc(s) {
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
 }
+
 function today() {
   const d = new Date();
-  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+
+  return d.getFullYear() + '-' +
+    String(d.getMonth() + 1).padStart(2, '0') + '-' +
+    String(d.getDate()).padStart(2, '0');
 }
+
 function toast(msg, type = 'success') {
   const el = document.createElement('div');
+
   el.className = 'toast-msg ' + type;
   el.textContent = msg;
+
   $('toastArea').appendChild(el);
-  setTimeout(() => { el.style.opacity = 0; el.style.transition = '.3s'; setTimeout(() => el.remove(), 300); }, 3500);
+
+  setTimeout(() => {
+    el.style.opacity = 0;
+    el.style.transition = '.3s';
+
+    setTimeout(() => el.remove(), 300);
+  }, 3500);
 }
+
 async function request(url, options) {
   const res = await fetch(url, options);
-  if (res.status === 204) return null;
+
+  if (res.status === 204) {
+    return null;
+  }
+
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.message || 'Request failed (' + res.status + ')');
+
+  if (!res.ok) {
+    throw new Error(data.message || 'Request failed (' + res.status + ')');
+  }
+
   return data;
 }
+
 function setError(id, msg) {
-  const input = $(id), err = $('e_' + id);
-  if (err) err.textContent = msg || '';
-  if (input) input.classList.toggle('invalid', !!msg);
+  const input = $(id);
+  const err = $('e_' + id);
+
+  if (err) {
+    err.textContent = msg || '';
+  }
+
+  if (input) {
+    input.classList.toggle('invalid', !!msg);
+  }
+
   return !msg;
 }
 
 /* ---------- report tabs ---------- */
-document.querySelectorAll('#seg button').forEach(btn => btn.addEventListener('click', () => {
-  document.querySelectorAll('#seg button').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.report-pane').forEach(p => p.classList.remove('active'));
-  btn.classList.add('active');
-  $(btn.dataset.pane).classList.add('active');
-}));
 
-/* ---------- render ---------- */
+document.querySelectorAll('#seg button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#seg button').forEach(b => {
+      b.classList.remove('active');
+    });
+
+    document.querySelectorAll('.report-pane').forEach(p => {
+      p.classList.remove('active');
+    });
+
+    btn.classList.add('active');
+    $(btn.dataset.pane).classList.add('active');
+  });
+});
+
+/* ---------- input restrictions ---------- */
+
+// Passenger name: allow English letters and spaces only.
+$('passengerName').addEventListener('input', function () {
+  const cleaned = this.value
+    .replace(/[^A-Za-z ]/g, '')
+    .replace(/ {2,}/g, ' ');
+
+  if (this.value !== cleaned) {
+    this.value = cleaned;
+  }
+
+  setError('passengerName', '');
+});
+
+// Phone number: allow digits only and maximum 10 digits.
+$('phoneNumber').addEventListener('input', function () {
+  this.value = this.value.replace(/\D/g, '').slice(0, 10);
+
+  setError('phoneNumber', '');
+});
+
+/* ---------- render bookings ---------- */
+
 function render(list, label) {
   $('viewLabel').textContent = label;
   $('countBadge').textContent = list.length;
+
   const tb = $('tbody');
+
   if (!list.length) {
-    tb.innerHTML = '<tr><td colspan="8"><div class="empty">No bookings found</div></td></tr>';
+    tb.innerHTML =
+      '<tr><td colspan="10"><div class="empty">No bookings found</div></td></tr>';
     return;
   }
+
   tb.innerHTML = list.map(b => `
     <tr>
       <td class="text-muted">#${b.bookingId}</td>
       <td class="fw-semibold">${esc(b.passengerName)}</td>
+      <td>${esc(b.phoneNumber || '')}</td>
       <td>${esc(b.busNumber)}</td>
-      <td class="route">${esc(b.source)}<span>→</span>${esc(b.destination)}</td>
+      <td class="route">
+        ${esc(b.source)}<span>→</span>${esc(b.destination)}
+      </td>
       <td>${b.travelDate}</td>
+      <td>${esc(b.busTiming || '')}</td>
       <td><span class="seat-pill">${b.seatNumber}</span></td>
       <td class="fw-semibold">₹${Number(b.ticketFare).toFixed(2)}</td>
       <td class="text-end">
-        <button class="icon-btn edit" onclick="openEdit(${b.bookingId})">Edit</button>
-        <button class="icon-btn del" onclick="askCancel(${b.bookingId}, '${esc(b.passengerName).replace(/'/g, "\\'")}', ${b.seatNumber})">Cancel</button>
+        <button class="icon-btn edit" onclick="openEdit(${b.bookingId})">
+          Edit
+        </button>
+        <button class="icon-btn del"
+          onclick="askCancel(${b.bookingId}, '${esc(b.passengerName).replace(/'/g, "\\'")}', ${b.seatNumber})">
+          Cancel
+        </button>
       </td>
-    </tr>`).join('');
+    </tr>
+  `).join('');
 }
 
 async function loadAll() {
-  try { render(await request(API), 'All Bookings'); }
-  catch (e) { toast(e.message, 'error'); }
+  try {
+    render(await request(API), 'All Bookings');
+  } catch (e) {
+    toast(e.message, 'error');
+  }
 }
 
 /* ---------- reports ---------- */
+
 async function reportRoute(e) {
   e.preventDefault();
-  const s = $('rSource').value.trim(), d = $('rDest').value.trim();
+
+  const s = $('rSource').value.trim();
+  const d = $('rDest').value.trim();
+
   const ok1 = setError('rSource', s ? '' : 'Enter source');
   const ok2 = setError('rDest', d ? '' : 'Enter destination');
-  if (!ok1 || !ok2) return;
+
+  if (!ok1 || !ok2) {
+    return;
+  }
+
   try {
-    render(await request(`${API}/reports/route?source=${encodeURIComponent(s)}&dest=${encodeURIComponent(d)}`), `Route: ${s} → ${d}`);
-  } catch (err) { toast(err.message, 'error'); }
-}
-async function reportDate(e) {
-  e.preventDefault();
-  const d = $('rDate').value;
-  if (!setError('rDate', d ? '' : 'Select a date')) return;
-  try { render(await request(`${API}/reports/date?travelDate=${d}`), 'Date: ' + d); }
-  catch (err) { toast(err.message, 'error'); }
-}
-async function reportPassenger(e) {
-  e.preventDefault();
-  const p = $('rPassenger').value.trim();
-  if (!setError('rPassenger', p ? '' : 'Enter passenger name')) return;
-  try { render(await request(`${API}/reports/passenger?passengerName=${encodeURIComponent(p)}`), 'Passenger: ' + p); }
-  catch (err) { toast(err.message, 'error'); }
+    render(
+      await request(
+        `${API}/reports/route?source=${encodeURIComponent(s)}&dest=${encodeURIComponent(d)}`
+      ),
+      `Route: ${s} → ${d}`
+    );
+  } catch (err) {
+    toast(err.message, 'error');
+  }
 }
 
-/* ---------- add / edit ---------- */
+async function reportDate(e) {
+  e.preventDefault();
+
+  const d = $('rDate').value;
+
+  if (!setError('rDate', d ? '' : 'Select a date')) {
+    return;
+  }
+
+  try {
+    render(
+      await request(`${API}/reports/date?travelDate=${d}`),
+      'Date: ' + d
+    );
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+async function reportPassenger(e) {
+  e.preventDefault();
+
+  const p = $('rPassenger').value.trim();
+
+  if (!setError('rPassenger', p ? '' : 'Enter passenger name')) {
+    return;
+  }
+
+  try {
+    render(
+      await request(`${API}/reports/passenger?passengerName=${encodeURIComponent(p)}`),
+      'Passenger: ' + p
+    );
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+/* ---------- add / edit booking ---------- */
+
 function resetForm() {
-  FIELDS.concat(['bookingId']).forEach(f => { $(f).value = ''; setError(f, ''); });
+  FIELDS.concat(['bookingId']).forEach(f => {
+    $(f).value = '';
+    setError(f, '');
+  });
+
   $('formAlert').style.display = 'none';
   $('travelDate').min = today();
 }
+
 function openAdd() {
   resetForm();
+
   $('modalTitle').textContent = 'New Booking';
   bookingModal.show();
 }
+
 async function openEdit(id) {
   try {
     const b = await request(`${API}/${id}`);
+
     resetForm();
+
     $('modalTitle').textContent = 'Edit Booking #' + id;
     $('bookingId').value = b.bookingId;
-    FIELDS.forEach(f => $(f).value = b[f]);
+
+    FIELDS.forEach(f => {
+      $(f).value = b[f];
+    });
+
     bookingModal.show();
-  } catch (e) { toast(e.message, 'error'); }
+  } catch (e) {
+    toast(e.message, 'error');
+  }
 }
+
+/* ---------- form validation ---------- */
 
 function validateForm() {
   const v = f => $(f).value.trim();
+
   let ok = true;
-  ok = setError('passengerName', v('passengerName') ? '' : 'Passenger name is required') && ok;
-  ok = setError('busNumber', v('busNumber') ? '' : 'Bus number is required') && ok;
-  ok = setError('source', v('source') ? '' : 'Source is required') && ok;
-  ok = setError('destination', v('destination') ? '' : 'Destination is required') && ok;
-  if (v('source') && v('destination') && v('source').toLowerCase() === v('destination').toLowerCase()) {
-    ok = setError('destination', 'Source and destination must be different') && ok;
+
+  // Passenger name validation.
+  const name = v('passengerName');
+  let nameMsg = '';
+
+  if (!name) {
+    nameMsg = 'Passenger name is required';
+  } else if (!/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(name)) {
+    nameMsg = 'Use English letters and spaces only';
   }
+
+  ok = setError('passengerName', nameMsg) && ok;
+
+  // Phone number validation.
+  const phone = v('phoneNumber');
+  let phoneMsg = '';
+
+  if (!phone) {
+    phoneMsg = 'Phone number is required';
+  } else if (!/^[6-9][0-9]{9}$/.test(phone)) {
+    phoneMsg = 'Enter a valid 10-digit mobile number';
+  }
+
+  ok = setError('phoneNumber', phoneMsg) && ok;
+
+  // Bus number validation.
+  ok = setError(
+    'busNumber',
+    v('busNumber') ? '' : 'Bus number is required'
+  ) && ok;
+
+  // Source and destination validation.
+  ok = setError(
+    'source',
+    v('source') ? '' : 'Select source'
+  ) && ok;
+
+  ok = setError(
+    'destination',
+    v('destination') ? '' : 'Select destination'
+  ) && ok;
+
+  if (
+    v('source') &&
+    v('destination') &&
+    v('source').toLowerCase() === v('destination').toLowerCase()
+  ) {
+    ok = setError(
+      'destination',
+      'Source and destination must be different'
+    ) && ok;
+  }
+
+  // Travel date validation.
   let dateMsg = '';
-  if (!v('travelDate')) dateMsg = 'Select a travel date';
-  else if (v('travelDate') < today()) dateMsg = 'Date must be today or later';
+
+  if (!v('travelDate')) {
+    dateMsg = 'Select a travel date';
+  } else if (v('travelDate') < today()) {
+    dateMsg = 'Date must be today or later';
+  }
+
   ok = setError('travelDate', dateMsg) && ok;
+
+  // Bus departure time validation.
+  ok = setError(
+    'busTiming',
+    v('busTiming') ? '' : 'Select bus departure time'
+  ) && ok;
+
+  // Seat number validation.
   const seat = Number(v('seatNumber'));
   let seatMsg = '';
-  if (!v('seatNumber')) seatMsg = 'Seat number is required';
-  else if (!Number.isInteger(seat) || seat < 1 || seat > 50) seatMsg = 'Seat must be between 1 and 50';
+
+  if (!v('seatNumber')) {
+    seatMsg = 'Seat number is required';
+  } else if (!Number.isInteger(seat) || seat < 1 || seat > 50) {
+    seatMsg = 'Seat must be between 1 and 50';
+  }
+
   ok = setError('seatNumber', seatMsg) && ok;
+
+  // Ticket fare validation.
   const fare = Number(v('ticketFare'));
   let fareMsg = '';
-  if (!v('ticketFare')) fareMsg = 'Ticket fare is required';
-  else if (isNaN(fare) || fare <= 0) fareMsg = 'Enter a valid fare greater than 0';
+
+  if (!v('ticketFare')) {
+    fareMsg = 'Ticket fare is required';
+  } else if (isNaN(fare) || fare <= 0) {
+    fareMsg = 'Enter a valid fare greater than 0';
+  }
+
   ok = setError('ticketFare', fareMsg) && ok;
+
   return ok;
 }
 
+/* ---------- save booking ---------- */
+
 async function saveBooking(e) {
   e.preventDefault();
+
   $('formAlert').style.display = 'none';
-  if (!validateForm()) return;
+
+  if (!validateForm()) {
+    return;
+  }
+
   const id = $('bookingId').value;
+
   const body = {
     passengerName: $('passengerName').value.trim(),
+    phoneNumber: $('phoneNumber').value.trim(),
     busNumber: $('busNumber').value.trim(),
     source: $('source').value.trim(),
     destination: $('destination').value.trim(),
     travelDate: $('travelDate').value,
+    busTiming: $('busTiming').value,
     seatNumber: parseInt($('seatNumber').value, 10),
     ticketFare: parseFloat($('ticketFare').value)
   };
+
   try {
     await request(id ? `${API}/${id}` : API, {
       method: id ? 'PUT' : 'POST',
-      headers: {'Content-Type': 'application/json'},
+      headers: {
+        'Content-Type': 'application/json'
+      },
       body: JSON.stringify(body)
     });
+
     bookingModal.hide();
-    toast(id ? 'Booking updated successfully' : 'Booking created successfully');
+
+    toast(
+      id ? 'Booking updated successfully' : 'Booking created successfully'
+    );
+
     loadAll();
   } catch (err) {
     const box = $('formAlert');
+
     box.textContent = err.message;
     box.style.display = 'block';
   }
 }
 
-/* ---------- cancel (in-page confirmation) ---------- */
+/* ---------- cancel booking ---------- */
+
 let pendingCancelId = null;
+
 function askCancel(id, name, seat) {
   pendingCancelId = id;
-  $('confirmText').textContent = `Booking #${id} for ${name} (seat ${seat}) will be removed.`;
+
+  $('confirmText').textContent =
+    `Booking #${id} for ${name} (seat ${seat}) will be removed.`;
+
   confirmModal.show();
 }
+
 $('confirmYes').addEventListener('click', async () => {
   confirmModal.hide();
+
   try {
-    await request(`${API}/${pendingCancelId}`, {method: 'DELETE'});
+    await request(`${API}/${pendingCancelId}`, {
+      method: 'DELETE'
+    });
+
     toast('Ticket cancelled');
     loadAll();
-  } catch (e) { toast(e.message, 'error'); }
+  } catch (e) {
+    toast(e.message, 'error');
+  }
 });
+
+/* ---------- load bookings when page opens ---------- */
 
 loadAll();
 </script>
+
 </body>
 </html>

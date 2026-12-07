@@ -1,6 +1,8 @@
+
 package com.busbooking.repository;
 
 import com.busbooking.entity.BusBooking;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -11,13 +13,22 @@ import java.util.Optional;
 @Repository
 public interface BusRepository extends JpaRepository<BusBooking, Integer> {
 
-    List<BusBooking> findBySourceIgnoreCaseAndDestinationIgnoreCase(String source, String destination);
+    // Find bookings by source and destination
+    List<BusBooking> findBySourceIgnoreCaseAndDestinationIgnoreCase(
+            String source,
+            String destination
+    );
 
+    // Find bookings by travel date
     List<BusBooking> findByTravelDate(LocalDate travelDate);
 
+    // Find bookings by passenger name
     List<BusBooking> findByPassengerNameIgnoreCase(String passengerName);
 
-    // used for duplicate seat check (same bus, same date, same seat)
+    // Check whether a seat is already booked on a bus for a date
     Optional<BusBooking> findByBusNumberIgnoreCaseAndTravelDateAndSeatNumber(
-            String busNumber, LocalDate travelDate, Integer seatNumber);
+            String busNumber,
+            LocalDate travelDate,
+            Integer seatNumber
+    );
 }
